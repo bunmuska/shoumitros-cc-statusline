@@ -292,26 +292,27 @@ fi
 # ── Render ────────────────────────────────────────────────────────────────────
 render_powerline
 
-# ── Update notification (second line, plain text) ─────────────────────────────
-vcache="/tmp/claude/statusline-version-cache.json"
-vdata=""
-if [ -f "$vcache" ]; then
-    vm=$(stat -f %m "$vcache" 2>/dev/null || stat -c %Y "$vcache" 2>/dev/null)
-    [ $(( $(date +%s) - vm )) -lt 86400 ] && vdata=$(cat "$vcache" 2>/dev/null)
-fi
-if [ -z "$vdata" ]; then
-    touch "$vcache" 2>/dev/null
-    vr=$(curl -s --max-time 5 \
-        -H "Accept: application/vnd.github+json" \
-        "https://api.github.com/repos/daniel3303/ClaudeCodeStatusLine/releases/latest" 2>/dev/null)
-    if [ -n "$vr" ] && echo "$vr" | jq -e '.tag_name' >/dev/null 2>&1; then
-        vdata="$vr"; echo "$vr" > "$vcache"
-    fi
-fi
-if [ -n "$vdata" ]; then
-    latest=$(echo "$vdata" | jq -r '.tag_name // empty')
-    version_gt "$latest" "$VERSION" && \
-        printf "\n\033[38;5;244mUpdate available: %s → https://github.com/daniel3303/ClaudeCodeStatusLine\033[0m" "$latest"
-fi
+# ── Update notification (disabled) ────────────────────────────────────────────
+# Update-check block silenced; original code preserved below for reference.
+# vcache="/tmp/claude/statusline-version-cache.json"
+# vdata=""
+# if [ -f "$vcache" ]; then
+#     vm=$(stat -f %m "$vcache" 2>/dev/null || stat -c %Y "$vcache" 2>/dev/null)
+#     [ $(( $(date +%s) - vm )) -lt 86400 ] && vdata=$(cat "$vcache" 2>/dev/null)
+# fi
+# if [ -z "$vdata" ]; then
+#     touch "$vcache" 2>/dev/null
+#     vr=$(curl -s --max-time 5 \
+#         -H "Accept: application/vnd.github+json" \
+#         "https://api.github.com/repos/daniel3303/ClaudeCodeStatusLine/releases/latest" 2>/dev/null)
+#     if [ -n "$vr" ] && echo "$vr" | jq -e '.tag_name' >/dev/null 2>&1; then
+#         vdata="$vr"; echo "$vr" > "$vcache"
+#     fi
+# fi
+# if [ -n "$vdata" ]; then
+#     latest=$(echo "$vdata" | jq -r '.tag_name // empty')
+#     version_gt "$latest" "$VERSION" && \
+#         printf "\n\033[38;5;244mUpdate available: %s → https://github.com/daniel3303/ClaudeCodeStatusLine\033[0m" "$latest"
+# fi
 
 exit 0
